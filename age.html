@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나이 계산기</title>
+<style>body{margin:0;padding:0;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;background:transparent}#age-calc-blog{margin:8px auto!important}</style>
+</head>
+<body>
+<div id="age-calc-blog">
+  <style>
+    #age-calc-blog {max-width:540px;margin:28px auto;padding:24px;border:1px solid #e4e9e4;border-radius:20px;background:#fff;color:#24382d;font-family:inherit;box-sizing:border-box;line-height:1.5}
+    #age-calc-blog * {box-sizing:border-box}
+    #age-calc-blog h2 {margin:0 0 6px;font-size:25px;color:#24382d}
+    #age-calc-blog .ac-sub {margin:0 0 24px;color:#647368;font-size:14px}
+    #age-calc-blog label {display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+    #age-calc-blog input {width:100%;min-width:0;padding:12px;border:1px solid #d5ded6;border-radius:10px;background:#fafcf9;color:#24382d;font-size:16px;min-height:48px;font-family:inherit}
+    #age-calc-blog button {width:100%;margin-top:20px;padding:14px;border:0;border-radius:10px;background:#37684e;color:white;font-size:16px;font-weight:700;cursor:pointer}
+    #age-calc-blog button:hover {background:#28543e}
+    #age-calc-blog .ac-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+    #age-calc-blog .ac-card {padding:14px;background:#f2f6f1;border-radius:12px;min-width:0}
+    #age-calc-blog .ac-card span {display:block;font-size:13px;color:#52675a}
+    #age-calc-blog .ac-card strong {display:block;font-size:23px;overflow-wrap:anywhere;margin-top:4px;color:#294b35}
+    #age-calc-blog .ac-main {grid-column:1/-1;background:#e0eddf}
+    #age-calc-blog .ac-main strong {font-size:35px}
+    #age-calc-blog .ac-note {font-size:12px;color:#65736a;margin:16px 0 0;line-height:1.65}
+    #age-calc-blog .ac-error {color:#b42318;font-size:14px;margin-top:10px}
+    #age-calc-blog [hidden] {display:none!important}
+    @media(max-width:360px) {#age-calc-blog {padding:16px} #age-calc-blog .ac-card strong {font-size:18px}}
+  </style>
+  <h2>🎂 나이 계산기</h2>
+  <p class="ac-sub">생년월일로 만 나이와 한국식 나이를 확인하세요.</p>
+  <label for="ac-birth">생년월일</label>
+  <input id="ac-birth" type="date" min="0001-01-01" max="9999-12-31" required>
+  <label for="ac-base">계산 기준일</label>
+  <input id="ac-base" type="date" min="0001-01-01" max="9999-12-31" required>
+  <button id="ac-button" type="button">나이 계산하기</button>
+  <div id="ac-error" class="ac-error" role="alert" hidden></div>
+  <div id="ac-results" aria-live="polite" hidden>
+    <div class="ac-grid">
+      <div class="ac-card ac-main"><span>만 나이</span><strong id="ac-full"></strong></div>
+      <div class="ac-card"><span>연 나이</span><strong id="ac-year"></strong></div>
+      <div class="ac-card"><span>세는나이 (한국식)</span><strong id="ac-korean"></strong></div>
+      <div class="ac-card"><span>출생연도 기준 띠</span><strong id="ac-zodiac"></strong></div>
+      <div class="ac-card"><span>다음 생일까지</span><strong id="ac-dday"></strong></div>
+    </div>
+    <p class="ac-note" id="ac-next"></p>
+  </div>
+  <p class="ac-note">만 나이는 생일마다 1살 증가하며, 연 나이는 기준 연도에서 출생연도를 뺀 값입니다. 세는나이는 태어난 해에 1살로 계산합니다. 띠는 양력 출생연도 기준으로 표시하며, 2월 29일생은 평년의 3월 1일을 생일 기준으로 계산합니다.</p>
+  <script>
+    (function () {
+      const get = id => document.getElementById(id);
+      const birthInput = get('ac-birth');
+      const baseInput = get('ac-base');
+      const pad = n => String(n).padStart(2, '0');
+      const now = new Date();
+      baseInput.value = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+      function date(y, m, d) {
+        const value = new Date(0);
+        value.setUTCFullYear(y, m - 1, d);
+        return value;
+      }
+      function calculate() {
+        const error = get('ac-error');
+        const results = get('ac-results');
+        error.hidden = true;
+        results.hidden = true;
+        if (!birthInput.value || !baseInput.value || !birthInput.validity.valid || !baseInput.validity.valid || birthInput.value > baseInput.value) {
+          error.textContent = '생년월일과 기준일을 올바르게 입력해 주세요.';
+          error.hidden = false;
+          return;
+        }
+        const [by, bm, bd] = birthInput.value.split('-').map(Number);
+        const [cy, cm, cd] = baseInput.value.split('-').map(Number);
+        const base = date(cy, cm, cd);
+        const birthday = date(cy, bm, bd);
+        const yearAge = cy - by;
+        const fullAge = yearAge - (base < birthday ? 1 : 0);
+        const next = base <= birthday ? birthday : date(cy + 1, bm, bd);
+        const days = Math.round((next - base) / 86400000);
+        const zodiac = ['쥐띠','소띠','호랑이띠','토끼띠','용띠','뱀띠','말띠','양띠','원숭이띠','닭띠','개띠','돼지띠'];
+        get('ac-full').textContent = fullAge + '세';
+        get('ac-year').textContent = yearAge + '세';
+        get('ac-korean').textContent = (yearAge + 1) + '세';
+        get('ac-zodiac').textContent = zodiac[((by - 4) % 12 + 12) % 12];
+        get('ac-dday').textContent = days === 0 ? 'D-DAY 🎉' : 'D-' + days;
+        get('ac-next').textContent = '다가오는 생일 · ' + next.getUTCFullYear() + '년 ' + (next.getUTCMonth() + 1) + '월 ' + next.getUTCDate() + '일';
+        results.hidden = false;
+      }
+      get('ac-button').addEventListener('click', calculate);
+      [birthInput, baseInput].forEach(input => input.addEventListener('change', () => {
+        get('ac-results').hidden = true;
+        get('ac-error').hidden = true;
+      }));
+    })();
+  </script>
+</div>
+
+</body>
+</html>
