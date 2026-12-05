@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="두 날짜 사이의 기간, 기념일 D-Day, 100일과 1주년을 무료로 계산하세요.">
+<title>디데이 계산기 | 날짜 차이 · 100일 · 기념일</title>
+<style>
+:root{font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;color:#17243a;background:#f5f7fa;line-height:1.65;--blue:#285ac8}*{box-sizing:border-box}body{margin:0}main{max-width:680px;margin:auto;padding:32px 16px}header{margin-bottom:22px}h1{font-size:30px;letter-spacing:-1.5px;margin:0}p{margin:6px 0;color:#58667a}.card{background:white;border:1px solid #e2e7ef;border-radius:18px;padding:22px;margin-bottom:18px}h2{font-size:19px;margin:0 0 14px}label{display:block;font-size:14px;font-weight:700;margin-bottom:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}input,select,button{font:inherit}input,select{width:100%;min-width:0;padding:11px;border:1px solid #bfc9db;border-radius:9px;background:#fff;color:#17243a}button{cursor:pointer;border:0;border-radius:9px;padding:11px 14px;color:#fff;background:var(--blue);font-weight:700}.primary{width:100%;margin-top:16px}.quick{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.quick button,.secondary{color:#285ac8;background:#edf3ff;font-size:13px}.result{background:#edf3ff;border-radius:12px;margin:16px 0 0;padding:18px;text-align:center}.big{font-size:38px;font-weight:800;color:var(--blue);letter-spacing:-1px}.small{font-size:13px;color:#58667a}.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf0f4}.row:last-child{border-bottom:0}output{display:block}details{margin:12px 0}summary{cursor:pointer;font-weight:700}.error{color:#a12525}.check{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-weight:400}.check input{width:auto}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8eafff;outline-offset:2px}@media(max-width:420px){main{padding:22px 12px}.card{padding:16px}h1{font-size:26px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><h1>디데이 계산기</h1><p>날짜 차이, 남은 일수, 100일과 기념일을 한 번에 확인하세요.</p></header>
+<section class="card"><h2>1. D-Day · 날짜 차이 계산</h2>
+<form id="difference"><div class="grid"><div><label for="base">기준일</label><input id="base" type="date" required min="0001-01-01" max="9999-12-31"></div><div><label for="target">목표일</label><input id="target" type="date" required min="0001-01-01" max="9999-12-31"></div></div>
+<div class="quick"><button type="button" data-preset="today">기준일 오늘</button><button type="button" data-preset="christmas">크리스마스</button><button type="button" data-preset="newyear">새해</button></div>
+<label class="check"><input type="checkbox" id="inclusive"> 날짜 차이에 기준일 포함 (양끝 날짜 포함)</label><button class="primary">D-Day 계산하기</button></form>
+<output class="result" id="diff-result" aria-live="polite"><div class="big" id="dday">—</div><div id="diff-detail">목표일을 선택해 주세요.</div></output>
+</section>
+<section class="card"><h2>2. 며칠 전 · 며칠 후 날짜 계산</h2>
+<form id="offset"><label for="start">시작일</label><input id="start" type="date" required min="0001-01-01" max="9999-12-31"><div class="grid" style="margin-top:12px"><div><label for="count">일수</label><input id="count" type="number" min="0" max="365000" step="1" value="100" required></div><div><label for="direction">계산 방향</label><select id="direction"><option value="after">며칠 후</option><option value="before">며칠 전</option><option value="anniversary">만난 날이 1일째</option></select></div></div><button class="primary">날짜 계산하기</button></form><output class="result" aria-live="polite" id="offset-result">—</output></section>
+<section class="card"><h2>3. 기념일 계산</h2><form id="anniversary"><label for="ann-start">처음 만난 날 · 시작일</label><input id="ann-start" type="date" required min="0001-01-01" max="9998-12-31"><button class="primary">기념일 계산하기</button></form><output id="ann-result" aria-live="polite" style="margin-top:13px"></output><p class="small">100일 단위는 시작일을 1일째로 포함하며, 주년은 같은 월·일을 기준으로 합니다. 윤년 2월 29일의 다음 주년은 2월 28일로 표시합니다.</p></section>
+<section class="card"><h2>자주 묻는 질문</h2><details><summary>D-Day와 날짜 차이는 어떻게 다른가요?</summary><p>목표일이 미래라면 D-숫자, 당일은 D-Day, 이미 지났다면 D+숫자로 표시합니다. 날짜 차이는 두 날짜 사이의 일수입니다.</p></details><details><summary>100일 기념일은 어떻게 계산하나요?</summary><p>시작일을 1일째로 세므로 시작일에서 99일 후가 100일째입니다.</p></details><details><summary>개인정보가 저장되나요?</summary><p>입력한 날짜는 브라우저 안에서만 계산되며 서버로 전송되지 않습니다.</p></details></section>
+<p class="small" style="text-align:center">날짜 계산은 달력상의 날짜를 기준으로 합니다.</p></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), DAY=86400000;
+function civil(y,m,d){const x=new Date(0);x.setUTCFullYear(y,m-1,d);x.setUTCHours(0,0,0,0);return x;}
+function parse(s){const [y,m,d]=s.split('-').map(Number);return civil(y,m,d);}
+function iso(d){return `${String(d.getUTCFullYear()).padStart(4,'0')}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;}
+function add(d,n){return new Date(+d+n*DAY);}
+function valid(d){return Number.isFinite(+d)&&d.getUTCFullYear()>=1&&d.getUTCFullYear()<=9999;}
+function fmt(d){return new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long',timeZone:'UTC'}).format(d);}
+function today(){const n=new Date();return civil(n.getFullYear(),n.getMonth()+1,n.getDate());}
+function diff(){if(!$('difference').reportValidity())return;const n=Math.round((parse($('target').value)-parse($('base').value))/DAY);$('dday').textContent=n===0?'D-Day':`D${n>0?'-':'+'}${Math.abs(n).toLocaleString('ko-KR')}`;const days=Math.abs(n)+Number($('inclusive').checked);$('diff-detail').textContent=`날짜 차이 ${days.toLocaleString('ko-KR')}일${$('inclusive').checked?' (양끝 포함)':''} · ${n>0?'목표일까지 남은 기간':n<0?'목표일로부터 지난 기간':'같은 날짜'}`;}
+function offset(){if(!$('offset').reportValidity())return;let n=Number($('count').value);const mode=$('direction').value;if(mode==='anniversary'&&n<1){$('offset-result').textContent='기념일 일수는 1 이상 입력해 주세요.';return;}const d=add(parse($('start').value),mode==='before'?-n:mode==='anniversary'?n-1:n);$('offset-result').textContent=valid(d)?fmt(d):'계산 가능한 날짜 범위를 초과했습니다.';}
+function anniversaries(){if(!$('anniversary').reportValidity())return;const d=parse($('ann-start').value), y=d.getUTCFullYear()+1,m=d.getUTCMonth()+1;const yr=civil(y,m,Math.min(d.getUTCDate(),civil(y,m+1,0).getUTCDate()));const items=[...([100,200,300,500,1000].map(n=>[`${n}일`,add(d,n-1)])),['1주년',yr]];const out=$('ann-result');out.replaceChildren();for(const [label,date] of items){const row=document.createElement('div');row.className='row';const a=document.createElement('span'),b=document.createElement('strong');a.textContent=label;b.textContent=valid(date)?fmt(date):'범위 초과';row.append(a,b);out.append(row);}}
+for(const id of ['base','target','start','ann-start'])$(id).value=iso(today());
+for(const [id,fn] of [['difference',diff],['offset',offset],['anniversary',anniversaries]])$(id).addEventListener('submit',e=>{e.preventDefault();fn();});
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{const t=today(),y=t.getUTCFullYear();if(b.dataset.preset==='today')$('base').value=iso(t);else if(b.dataset.preset==='christmas'){let x=civil(y,12,25);if(x<t)x=civil(y+1,12,25);$('target').value=iso(x);}else $('target').value=iso(civil(y+1,1,1));diff();}));
+$('inclusive').addEventListener('change',diff);diff();offset();anniversaries();
+</script></body></html>
